@@ -1,5 +1,21 @@
 alias branch='git branch --show-current'
 
+# Docker
+alias dps='docker ps'
+alias dpsa='docker ps -a'
+alias dstop='docker stop'
+alias dstopall='docker ps -q | xargs -r docker stop'
+alias dstats='docker stats'
+
+# Docker Compose
+alias dcls='docker compose ls'
+alias dcup='docker compose up -d'
+alias dcstop='docker compose stop'
+alias dcdown='docker compose down'
+alias dcl='docker compose logs'
+alias dclf='docker compose logs -f'
+alias dcupf='docker compose up -d && docker compose logs -f'
+
 function shortcuts() {
   local row=$'\e[32m%-24s\e[0m %s\n'
 
@@ -33,6 +49,24 @@ function shortcuts() {
     'gstl'                   'List stashes' \
     'gsts'                   'Show the latest stash patch' \
     'gstaa / gstp'           'Apply and keep / pop the latest stash'
+
+  print -P '\n%BDocker%b'
+  printf "$row" \
+    'dps'                    'List running containers' \
+    'dpsa'                   'List all containers' \
+    'dstop'                  'Stop the specified containers' \
+    'dstopall'               'Stop all running containers' \
+    'dstats'                 'Show live container resource usage'
+
+  print -P '\n%BDocker Compose%b'
+  printf "$row" \
+    'dcls'                   'List Compose projects' \
+    'dcup'                   'Start services in the background' \
+    'dcstop'                 'Stop services' \
+    'dcdown'                 'Stop services and remove project containers and networks' \
+    'dcl'                    'Show service logs' \
+    'dclf'                   'Follow service logs' \
+    'dcupf'                  'Start services in the background and follow their logs'
 
   print -P '\n%BTerminal%b'
   printf "$row" \

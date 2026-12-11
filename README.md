@@ -36,6 +36,27 @@ precmd_functions=(${precmd_functions:#keep_current_path})
 | `zsh/doctor.sh` | Defines the Zsh checks used by the root diagnostic script. |
 | `AGENTS.md` | Records repository conventions and validation steps. |
 
+## Docker shortcuts
+
+The aliases use the Docker CLI and its `docker compose` subcommand. Run `shortcuts` to see the Docker and Docker Compose commands in your terminal.
+
+| Alias | Command | Purpose |
+| --- | --- | --- |
+| `dps` | `docker ps` | List running containers. |
+| `dpsa` | `docker ps -a` | List all containers. |
+| `dstop` | `docker stop` | Stop the specified containers. |
+| `dstopall` | `docker ps -q \| xargs -r docker stop` | Stop all running containers. |
+| `dstats` | `docker stats` | Show live container resource usage. |
+| `dcls` | `docker compose ls` | List running Compose projects. |
+| `dcup` | `docker compose up -d` | Start services in the background. |
+| `dcstop` | `docker compose stop` | Stop services. |
+| `dcdown` | `docker compose down` | Stop services and remove project containers and networks. |
+| `dcl` | `docker compose logs` | Show service logs. |
+| `dclf` | `docker compose logs -f` | Follow service logs. |
+| `dcupf` | `docker compose up -d && docker compose logs -f` | Start services in the background and follow their logs after startup succeeds. |
+
+The Oh My Zsh Docker plugins are disabled in this setup. If you enable them, shared aliases take precedence because they load after the plugins. For example, the Docker plugin uses `dcls` for `docker container ls`, and the Docker Compose plugin defines `dcup` without `-d`.
+
 ## Extending the setup
 
 Add shared Zsh settings to `zsh/.zshrc` and shared shortcuts to `zsh/shortcuts.zsh`. Put machine-specific settings in `~/.zshrc.local`, which is sourced last. For a new tool, create a top-level directory named for it and keep its configuration and scripts there. Wire installation or checks into the root entry points when needed.
