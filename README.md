@@ -1,6 +1,6 @@
 # Dotfiles
 
-Shared interactive Zsh configuration for Ubuntu and Ubuntu on WSL. It uses Oh My Zsh with the `robbyrussell` theme, the bundled Git plugin, `zsh-autosuggestions`, and `zsh-syntax-highlighting`. The shared shortcuts include a Git command guide, alias expansion on stderr, and a Ctrl+L binding that clears the screen and scrollback.
+Shared interactive Zsh configuration for Ubuntu and Ubuntu on WSL. It uses Oh My Zsh with the `robbyrussell` theme, the bundled Git plugin, `zsh-autosuggestions`, and `zsh-syntax-highlighting`. The shared shortcuts include a categorized shortcut guide, alias expansion on stderr, and a Ctrl+L binding that clears the screen and scrollback.
 
 ## Setup
 
@@ -36,24 +36,24 @@ precmd_functions=(${precmd_functions:#keep_current_path})
 | `zsh/doctor.sh` | Defines the Zsh checks used by the root diagnostic script. |
 | `AGENTS.md` | Records repository conventions and validation steps. |
 
+## Shortcut guide
+
+```zsh
+shortcuts                # Show all sections with category tags
+shortcuts git            # Show Git shortcuts
+shortcuts docker         # Show Docker and Docker Compose shortcuts
+shortcuts terminal       # Show terminal shortcuts
+shortcuts git docker     # Show both Git and Docker categories
+shortcuts gst            # Show the description for gst
+shortcuts gst --verbose  # Show the definition, description, category, and section
+shortcuts --help         # Show usage and available categories
+```
+
+`-v` is shorthand for `--verbose`. Press Tab to complete categories, alias names, and options.
+
 ## Docker shortcuts
 
-The aliases use the Docker CLI and its `docker compose` subcommand. Run `shortcuts` to see the Docker and Docker Compose commands in your terminal.
-
-| Alias | Command | Purpose |
-| --- | --- | --- |
-| `dps` | `docker ps` | List running containers. |
-| `dpsa` | `docker ps -a` | List all containers. |
-| `dstop` | `docker stop` | Stop the specified containers. |
-| `dstopall` | `docker ps -q \| xargs -r docker stop` | Stop all running containers. |
-| `dstats` | `docker stats` | Show live container resource usage. |
-| `dcls` | `docker compose ls` | List running Compose projects. |
-| `dcup` | `docker compose up -d` | Start services in the background. |
-| `dcstop` | `docker compose stop` | Stop services. |
-| `dcdown` | `docker compose down` | Stop services and remove project containers and networks. |
-| `dcl` | `docker compose logs` | Show service logs. |
-| `dclf` | `docker compose logs -f` | Follow service logs. |
-| `dcupf` | `docker compose up -d && docker compose logs -f` | Start services in the background and follow their logs after startup succeeds. |
+The aliases use the Docker CLI and its `docker compose` subcommand. Run `shortcuts docker` to see both sections in your terminal.
 
 The Oh My Zsh Docker plugins are disabled in this setup. If you enable them, shared aliases take precedence because they load after the plugins. For example, the Docker plugin uses `dcls` for `docker container ls`, and the Docker Compose plugin defines `dcup` without `-d`.
 
