@@ -117,18 +117,17 @@ export PATH="/home/eduardoseiji/.local/bin:$PATH"
 # <<< Codex installer <<<
 export PATH="$PATH:/mnt/c/Users/Eduardo.castro/AppData/Local/Programs/cursor/resources/app/bin"
 
-keep_current_path() {
-  printf '\e]9;9;%s\e\\' "$(wslpath -w "$PWD")"
-}
-
-precmd_functions+=(keep_current_path)
-
 function branch() {
   git branch --show-current
 }
 
-# Load shortcuts next to the real .zshrc, following its symlink.
-source "${${(%):-%x}:A:h}/shortcuts.zsh"
+# Follow the .zshrc symlink to load shared files after the Oh My Zsh plugins.
+dotfiles_zsh_dir=${${(%):-%x}:A:h}
+source "$dotfiles_zsh_dir/aliases.zsh"
+source "$dotfiles_zsh_dir/shortcuts.zsh"
+source "$dotfiles_zsh_dir/hooks.zsh"
+source "$dotfiles_zsh_dir/keybindings.zsh"
+unset dotfiles_zsh_dir
 
 # Load optional settings specific to this machine.
 if [[ -f "$HOME/.zshrc.local" ]]; then

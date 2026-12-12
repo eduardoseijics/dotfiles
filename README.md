@@ -13,7 +13,7 @@ With a local checkout, run the following from its root as your regular user. The
 
 Open a new terminal after installation. From the checkout, run `shortcuts` to see the command guide and `gst -sb` to show the repository's short Git status.
 
-The shared prompt hook currently calls `wslpath` on every prompt. On native Ubuntu, it can report a missing command. To disable that hook on that machine, add this line to `~/.zshrc.local`:
+The shared prompt hook calls WSL's `wslpath` on every prompt. On native Linux or macOS, disable the hook by adding this line to `~/.zshrc.local`:
 
 ```zsh
 precmd_functions=(${precmd_functions:#keep_current_path})
@@ -31,8 +31,11 @@ precmd_functions=(${precmd_functions:#keep_current_path})
 | --- | --- |
 | `install.sh` | Installs the shell setup and accepts the `doctor` command. |
 | `doctor.sh` | Runs diagnostics and reports the summary. |
-| `zsh/.zshrc` | Loads Oh My Zsh, shared shortcuts, and optional local settings. It also loads NVM if present. |
-| `zsh/shortcuts.zsh` | Defines shared aliases, the `shortcuts` guide, and key bindings. |
+| `zsh/.zshrc` | Loads Oh My Zsh, optional NVM, shared Zsh files, and local settings. |
+| `zsh/aliases.zsh` | Defines custom Git, GitHub, Docker, and Docker Compose aliases. |
+| `zsh/shortcuts.zsh` | Defines the `shortcuts` guide and its completion. |
+| `zsh/hooks.zsh` | Registers alias tracing and the WSL prompt hook. |
+| `zsh/keybindings.zsh` | Defines Zsh widgets and key bindings. |
 | `zsh/doctor.sh` | Defines the Zsh checks used by the root diagnostic script. |
 | `AGENTS.md` | Records repository conventions and validation steps. |
 
@@ -55,8 +58,8 @@ shortcuts --help         # Show usage and available categories
 
 The aliases use the Docker CLI and its `docker compose` subcommand. Run `shortcuts docker` to see both sections in your terminal.
 
-The Oh My Zsh Docker plugins are disabled in this setup. If you enable them, shared aliases take precedence because they load after the plugins. For example, the Docker plugin uses `dcls` for `docker container ls`, and the Docker Compose plugin defines `dcup` without `-d`.
+The Oh My Zsh Docker plugins are disabled in this setup. If you enable them, names such as `dcls` and `dcup` can overlap. The custom aliases take precedence because they load after the plugins.
 
 ## Extending the setup
 
-Add shared Zsh settings to `zsh/.zshrc` and shared shortcuts to `zsh/shortcuts.zsh`. Put machine-specific settings in `~/.zshrc.local`, which is sourced last. For a new tool, create a top-level directory named for it and keep its configuration and scripts there. Wire installation or checks into the root entry points when needed.
+Add shared aliases to `zsh/aliases.zsh` and guide entries to `zsh/shortcuts.zsh`. Put machine-specific settings in `~/.zshrc.local`, which is sourced last. For a new tool, create a top-level directory named for it and keep its configuration and scripts there. Wire installation or checks into the root entry points when needed.
