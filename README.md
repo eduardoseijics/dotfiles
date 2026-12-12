@@ -30,9 +30,6 @@ Run `shortcuts --help` for syntax, options, and categories. Press Tab to complet
 
 ## Docker shortcuts
 
-- Run `dpss` from any directory to list running containers with their names, Compose services, Compose projects, status, and ports. Compose fields are blank for containers created outside Compose.
-- `dpss -a` includes stopped containers.
-- `dpss --filter name=docs` filters containers by name.
 - `dexec <container> sh` opens an interactive shell in a running container. Replace `<container>` with its name or ID.
 
 ## Ubuntu and WSL
