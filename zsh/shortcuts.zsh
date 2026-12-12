@@ -33,6 +33,7 @@ _shortcuts_sections() {
   "$1" docker 'Docker' \
     'dps'                    'List running containers' \
     'dpsa'                   'List all containers' \
+    'dexec'                  'Run a command interactively in a running container' \
     'dstop'                  'Stop the specified containers' \
     'dstopall'               'Stop all running containers' \
     'dstats'                 'Show live container resource usage'

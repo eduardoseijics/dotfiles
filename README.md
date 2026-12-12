@@ -60,6 +60,8 @@ shortcuts --help         # Show syntax, options, categories, and examples
 
 The aliases use the Docker CLI and its `docker compose` subcommand. Run `shortcuts docker` to see both sections in your terminal.
 
+Run `dexec <container> sh` to open an interactive shell in a running container. Replace `<container>` with its name or ID.
+
 The Oh My Zsh Docker plugins are disabled in this setup. If you enable them, names such as `dcls` and `dcup` can overlap. The custom aliases take precedence because they load after the plugins.
 
 ## Extending the setup
