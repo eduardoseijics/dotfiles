@@ -6,6 +6,7 @@ alias ghwho='ssh -T git@github.com'
 
 # Docker
 alias dps='docker ps'
+alias dpss="docker ps --format 'table {{.Names}}\t{{.Label \"com.docker.compose.service\"}}\t{{.Label \"com.docker.compose.project\"}}\t{{.Status}}\t{{.Ports}}'"
 alias dpsa='docker ps -a'
 alias dexec='docker exec -it'
 alias dstop='docker stop'
