@@ -79,7 +79,8 @@ _shortcuts_collect_entries() {
 }
 
 _shortcuts_print_section() {
-  local category=$1 title=$2
+  local category=$1 title=$2 example name
+  local -a commands
   shift 2
   if (( ${#requested} )) && [[ ${requested[(Ie)$category]} == 0 ]]; then
     return
@@ -89,32 +90,76 @@ _shortcuts_print_section() {
     print
   fi
   print -P -- "%B$title [$category]%b"
-  printf $'\e[32m%-24s\e[0m %s\n' "$@"
+  if (( verbose )); then
+    while (( $# )); do
+      commands=()
+      for example in "${(@s: / :)1}"; do
+        name=${example%% *}
+        # Keep example arguments after expanding the alias at the start.
+        commands+=("${aliases[$name]-$name}${example#$name}")
+      done
+      printf $'\e[32m%-16s\e[0m  \e[33m%s\e[0m — %s\n' \
+        "$1" "${(j: / :)commands}" "$2"
+      shift 2
+    done
+  else
+    printf $'\e[32m%-24s\e[0m %s\n' "$@"
+  fi
   (( ++printed_sections ))
+}
+
+# The command and completion share the option parser through local caller state.
+_shortcuts_parse_arguments() {
+  local argument
+  for argument in "$@"; do
+    if (( options_ended )); then
+      requested+=("$argument")
+      continue
+    fi
+
+    case $argument in
+      --) options_ended=1 ;;
+      --help) show_help=1 ;;
+      -v|--verbose) verbose=1 ;;
+      -?*)
+        print -ru2 -- "shortcuts: unknown option '$argument'. See shortcuts --help."
+        return 1
+        ;;
+      *) requested+=("$argument") ;;
+    esac
+  done
+
+  if (( show_help && $# != 1 )); then
+    print -ru2 -- 'shortcuts: use --help by itself.'
+    return 1
+  fi
 }
 
 shortcuts() {
   local -a categories requested
   local -A descriptions entry_categories entry_sections
-  local argument name category printed_sections=0 verbose=0
+  local name category printed_sections=0 verbose=0 show_help=0 options_ended=0
+  _shortcuts_parse_arguments "$@" || return 1
   _shortcuts_sections _shortcuts_collect_entries
 
-  if (( $# == 1 )) && [[ $1 == --help ]]; then
-    print -r -- 'Usage: shortcuts [category ...]'
-    print -r -- '       shortcuts [-v|--verbose] alias'
+  if (( show_help )); then
+    print -r -- 'Usage: shortcuts [-v|--verbose] [--] [category ...]'
+    print -r -- '       shortcuts [-v|--verbose] [--] alias'
     print -r -- '       shortcuts --help'
+    print
+    print -r -- 'Options:'
+    print -r -- '  -v, --verbose  Include commands in the guide or show details for one alias.'
+    print -r -- '  --help         Show this help.'
+    print -r -- '  --             Treat all remaining arguments as operands.'
+    print
     print -r -- "Categories: ${(j:, :)categories}"
-    print -r -- 'With no arguments, show all shortcuts.'
-    print -r -- 'Use -v or --verbose to show the alias definition and guide details.'
+    print -r -- 'With no operands, show the full guide.'
+    print -r -- 'Examples: shortcuts -v, shortcuts -v docker, shortcuts -v dcup'
+    print -r -- '          shortcuts git docker, shortcuts -v -- docker'
+    print -r -- 'Also accepted: shortcuts docker -v, shortcuts dcup -v'
+    print -r -- 'From the dotfiles checkout, run ./install.sh doctor to check the setup.'
     return
   fi
-
-  for argument in "$@"; do
-    case $argument in
-      -v|--verbose) verbose=1 ;;
-      *) requested+=("$argument") ;;
-    esac
-  done
 
   if (( ${#requested} == 1 )); then
     name=$requested[1]
@@ -133,11 +178,6 @@ shortcuts() {
     fi
   fi
 
-  if (( verbose )); then
-    print -ru2 -- 'shortcuts: -v and --verbose require one alias from the guide. See shortcuts --help.'
-    return 1
-  fi
-
   for category in "${requested[@]}"; do
     if [[ ${categories[(Ie)$category]} == 0 ]]; then
       print -ru2 -- "shortcuts: unknown category or shortcut '$category'. Available categories: ${(j:, :)categories}. See shortcuts --help."
@@ -149,24 +189,37 @@ shortcuts() {
 }
 
 _shortcuts_completion() {
-  local -a categories
+  local -a categories requested
   local -A descriptions entry_categories entry_sections
+  local category verbose=0 show_help=0 options_ended=0
+  _shortcuts_parse_arguments "${(@)words[2,CURRENT-1]}" 2>/dev/null || return 1
+  (( show_help )) && return 1
   _shortcuts_sections _shortcuts_collect_entries
 
-  case $words[2] in
-    -v|--verbose)
-      (( CURRENT == 3 )) && compadd -- "${(@k)descriptions}"
-      ;;
-    *)
-      if (( CURRENT == 2 )); then
-        compadd -- --help -v --verbose "${categories[@]}" "${(@k)descriptions}"
-      elif [[ ${categories[(Ie)${words[2]}]} != 0 ]]; then
-        compadd -- "${categories[@]}"
-      elif (( CURRENT == 3 )) && (( ${+descriptions[${words[2]}]} )); then
-        compadd -- -v --verbose
+  # An alias lookup accepts one operand. A category can be followed by more categories.
+  local -a candidates
+  if (( ! ${#requested} )); then
+    candidates=("${categories[@]}" "${(@k)descriptions}")
+  else
+    for category in "${requested[@]}"; do
+      if [[ ${categories[(Ie)$category]} == 0 ]]; then
+        # After an alias, offer only the verbose option for the trailing form.
+        if (( ${#requested} == 1 && ${+descriptions[$category]} && ! verbose && ! options_ended )); then
+          compadd -- -v --verbose
+          return
+        fi
+        return 1
       fi
-      ;;
-  esac
+    done
+    candidates=("${categories[@]}")
+  fi
+
+  if (( ! options_ended )); then
+    candidates+=(--)
+    (( verbose )) || candidates+=(-v --verbose)
+    (( CURRENT == 2 && ${#words} == 2 )) && candidates+=(--help)
+  fi
+  compadd -- "${candidates[@]}"
 }
 
 if (( ${+functions[compdef]} )); then

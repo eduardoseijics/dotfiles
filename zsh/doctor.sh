@@ -17,6 +17,9 @@ check "~/.zshrc is a symlink" test -L "$HOME/.zshrc"
 check "~/.zshrc points to this repo" test "$HOME/.zshrc" -ef "$repo/zsh/.zshrc"
 
 if command -v zsh >/dev/null; then
-  check "A new Zsh session loads shortcuts and gst" \
-    zsh -ic '(( ${+functions[shortcuts]} && ${+aliases[gst]} ))'
+  for config_file in "$repo/zsh/.zshrc" "$repo"/zsh/*.zsh; do
+    check "Zsh syntax for zsh/${config_file##*/}" zsh -n "$config_file"
+  done
+  check "Shortcut guide and completion in a new Zsh session" \
+    zsh -ic 'unset HISTFILE; source "$1"' zsh "$repo/zsh/check-shortcuts.zsh"
 fi

@@ -23,7 +23,7 @@ precmd_functions=(${precmd_functions:#keep_current_path})
 
 - `./install.sh` installs missing components, links `~/.zshrc` to `zsh/.zshrc` in the checkout, and sets Zsh as the login shell when needed. Keep the checkout in place so the link continues to resolve.
 - Before replacing an existing file or symlink, the installer copies it to a unique `.zshrc-backup.*` directory under your home directory and prints the backup path. Rerunning the installer reuses detected dependencies and plugins and leaves a correct symlink in place.
-- `./install.sh doctor` and `./doctor.sh` run the same checks for Git, Zsh, the login shell, Oh My Zsh, plugins, the symlink, and whether a fresh interactive Zsh loads `shortcuts` and `gst`. A failed check produces a nonzero exit status.
+- Run `./install.sh doctor` or `./doctor.sh` from the checkout. Both check Git, Zsh, the login shell, Oh My Zsh, plugins, and the symlink. They run `zsh -n` on the repository's Zsh files and verify the shortcut guide, error handling, and completion candidates in a fresh interactive Zsh session. A failed check produces a nonzero exit status.
 
 ## Repository layout
 
@@ -41,18 +41,20 @@ precmd_functions=(${precmd_functions:#keep_current_path})
 
 ## Shortcut guide
 
+Use `shortcuts [-v|--verbose] [--] [category ...]` to browse the guide or `shortcuts [-v|--verbose] [--] alias` to look up one alias. The categories are `git`, `docker`, and `terminal`.
+
 ```zsh
 shortcuts                # Show all sections with category tags
-shortcuts git            # Show Git shortcuts
-shortcuts docker         # Show Docker and Docker Compose shortcuts
-shortcuts terminal       # Show terminal shortcuts
+shortcuts -v             # Show the full guide with commands
+shortcuts -v docker      # Show Docker and Docker Compose shortcuts with commands
+shortcuts dcup           # Show the description for dcup
+shortcuts -v dcup        # Show the definition, description, category, and section
 shortcuts git docker     # Show both Git and Docker categories
-shortcuts gst            # Show the description for gst
-shortcuts gst --verbose  # Show the definition, description, category, and section
-shortcuts --help         # Show usage and available categories
+shortcuts -v -- docker   # End option parsing before the category
+shortcuts --help         # Show syntax, options, categories, and examples
 ```
 
-`-v` is shorthand for `--verbose`. Press Tab to complete categories, alias names, and options.
+`--verbose` is equivalent to `-v`. The trailing forms `shortcuts dcup -v` and `shortcuts docker -v` also work before the end-of-options marker. After `--`, all arguments are treated as operands. Press Tab to complete options, categories, and alias names. The guide displays command definitions as text.
 
 ## Docker shortcuts
 

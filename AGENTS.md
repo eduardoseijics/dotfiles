@@ -33,9 +33,20 @@ Personal shell configuration shared between Ubuntu and WSL machines.
 
 ## Validation
 
-Run `bash -n` on each changed Bash script and `zsh -n` on each changed Zsh file.
-For startup changes, open a fresh Zsh session and verify `shortcuts` and `gst -sb`.
-Test installer changes in a disposable environment, including a second installation.
+- Run `bash -n` on each changed Bash script and ShellCheck when available.
+- Run `zsh -n` on each changed Zsh file.
+- Run `./doctor.sh` after changing Zsh configuration, `shortcuts`, or its autocomplete. Report the result.
+- For startup changes, open a fresh Zsh session and verify `shortcuts` and `gst -sb`.
+- Test installer changes in a disposable environment, including a second installation.
+
+## Shell CLI rules
+
+- Follow the POSIX Utility Syntax Guidelines for CLI interfaces. Put options before positional arguments in usage and examples.
+- Treat `--` as the end of options. Interpret everything after it as positional arguments.
+- For `shortcuts`, accept either one alias or one or more categories. Pass each category as a separate positional argument, as in `shortcuts -v git docker`. With no filter, show the full guide.
+- Keep `--verbose` equivalent to `-v`. Document `shortcuts -v dcup` as the primary form and keep `shortcuts dcup -v` and `shortcuts docker -v` working for compatibility.
+- Report unknown options, aliases, or categories to stderr and return a nonzero exit status.
+- Keep the parser, autocomplete, `--help`, and README consistent.
 
 ## Organize files by tool
 
@@ -44,7 +55,7 @@ Test installer changes in a disposable environment, including a second installat
 - When adding a file, place it under the tool that uses it. For example, Git aliases written for Zsh belong in `zsh/`, while aliases defined in `.gitconfig` belong in `git/`.
 - Keep repository-wide entry points such as `install.sh`, `doctor.sh`, and `AGENTS.md` at the root. If a tool needs its own installer or checks, put them in that tool's directory and call them from the root entry point.
 - Create a tool directory when it has files to manage.
-- 
+
 ## Shell scripting practices
 
 - Write scripts for someone who knows the terminal but may be learning shell scripting. Use descriptive names such as `backup_dir`, `plugin_dir`, and `config_file`.
@@ -56,8 +67,6 @@ Test installer changes in a disposable environment, including a second installat
 - Before changing a user file, check its current state. If the installer creates a backup or replaces a link, print the affected paths so the user can inspect the result.
 - Handle expected failures explicitly. For example, `grep` returns status 1 when it finds no match. Use it in a condition when that outcome is expected.
 - When explaining a change, say what command to run, what it changes, and how to verify it. Include a short example when it makes the behavior easier to understand.
-EOF
-
 
 ## Reliability and portability
 
@@ -66,4 +75,3 @@ EOF
 - Preserve command output for pipes and scripts. Send informational messages to stderr. For example, `branch | wc -l` should count only the branch name, even when alias tracing is enabled.
 - Use the permissions each file needs. Make directly invoked scripts such as `install.sh` executable. Sourced files such as `.zshrc` and `shortcuts.zsh` only need to be readable. Avoid blanket permissions such as `chmod 777`.
 - Preserve existing user configuration when installation fails. Verify that the replacement file exists before backing up an active config, and stop if the backup fails.
-- Run ShellCheck on changed Bash scripts when available. Use `zsh -n` for Zsh syntax and test interactive behavior in a fresh shell.
